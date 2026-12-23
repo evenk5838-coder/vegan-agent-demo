@@ -289,7 +289,10 @@
     }
     for (const tab of tabs) tab.addEventListener('click', () => showScreen(tab.dataset.screen));
     for (const button of document.querySelectorAll('[data-start]')) {
-      button.addEventListener('click', () => showScreen(button.dataset.start, true));
+      button.addEventListener('click', () => {
+        if (button.dataset.start === 'fridge' && select('fridge-row').hidden) resetFridgeDraft();
+        showScreen(button.dataset.start, true);
+      });
     }
     function useTabOrientation() {
       tablist.setAttribute('aria-orientation', mobile.matches ? 'horizontal' : 'vertical');
@@ -363,7 +366,19 @@
     const inventory = select('inventory');
     const reminderForm = select('reminder-form');
     const fridgeStatus = select('fridge-status');
+    const draftTitle = select('fridge-title').textContent;
+    const draftResponse = select('fridge-response').textContent;
     let savedReminder = '';
+    function resetFridgeDraft() {
+      select('fridge-title').textContent = draftTitle;
+      select('fridge-title').removeAttribute('tabindex');
+      select('fridge-response').textContent = draftResponse;
+      select('fridge-row').hidden = false;
+      select('fridge-row').querySelector('button').hidden = false;
+      reminderForm.reset();
+      savedReminder = '';
+      fridgeStatus.textContent = '';
+    }
     inventory.addEventListener('click', (event) => {
       const action = event.target.closest('[data-fridge]')?.dataset.fridge;
       switch (action) {
